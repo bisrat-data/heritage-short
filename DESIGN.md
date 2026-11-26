@@ -1,27 +1,31 @@
-# Design: audience and intent
+# DESIGN.md: audience, intent and user tests
 
-## Audience and intent (written before generating anything)
+## Audience
+[Who will watch it: e.g. my family, my cohort and friends on social media.]
+They watch on a phone, so the film is made vertical first (9:16) and also exported horizontal (16:9).
 
-- **Who will watch:** my parents and close family, on their phones (vertical video).
-- **What they should feel or understand at the end:** that they are seen and thanked, and that their kindness (my mother) and calm (my father) shaped who I am.
-- **Story:** my own words (first written in Amharic, narrated in English), about growing up in a small town, what each parent taught me, and a thank-you.
-- **Constraints:** no real faces or voices of my parents are generated; they are shown through hands, objects and places. Narration is a standard voice reading my own words.
+## Intent
+The film is about family love, and about the lessons I learned from my family
+and the way they think. Their way of seeing love and difficult situations
+shaped how I see them, and I remind myself of it when things are hard.
+By the end, the viewer should feel [e.g. warm and reminded of their own family].
 
 ## Why each shot exists
+Every shot has a one-line reason in `storyboard.json` (field: [name of your reason field]).
 
-See the `reason` field of every shot in `storyboard.json`. In short: place (1-2), mother (3-4), father (5-6), their support (7), what they taught me (8), thank you (9).
+## User test 1: radio cut (narration over placeholder music, black screen)
+Sent to teammates on Slack: Hailemichael, Yohans [and N others].
+- Hailemichael: said it was good work and singled out the background music.
+- Yohans: said it was good, keep it up, and suggested trying a different version.
+- Limit: replies were short and positive; nobody gave specific criticism.
+  Several others reacted with an emoji only, which I count as support, not evidence.
+What I changed: [only write what is true, e.g. "Because Yohans suggested a different version, I generated three scores (calm, warm, tender) and compared them (EXPERIMENTS.md)." Write this only if that is really why you did it.]
 
-## User test 1: the radio cut (narration over placeholder music on black)
+## User test 2: near-final cut
+[Fill in after testers reply. Include who, what each one said, what you changed.]
+Questions asked: what was the film about in one sentence, which moment was best,
+could you follow the voice and subtitles?
 
-- **Date:**
-- **Who (at least 3 people from the audience):**
-- **How shown (in person / WhatsApp / Slack):**
-- **What they said:** [FILL IN: write their real words]
-- **What I changed in storyboard.json because of it:** [FILL IN]
-
-## User test 2: the near-final cut
-
-- **Date:**
-- **Who (at least 3 people from the audience):**
-- **What they said:** [FILL IN]
-- **What I changed because of it:** [FILL IN]
+## What I would do differently
+Testers gave polite praise, not detail. Next time I would ask specific questions
+and watch a person view the film, instead of sending a link and waiting.

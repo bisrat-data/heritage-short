@@ -1,39 +1,38 @@
 """Stage: music.
 
-Your real score is made with ACE-Step on Kaggle/Colab (open weights, free GPU) and
-saved as outputs/music/score.wav. Until that file exists, this stage writes a
-quiet placeholder drone (outputs/music/placeholder.wav) so the pipeline and the
-radio cut still run end to end. Assembly uses score.wav when present.
+Original score synthesised in code (pipeline/make_score.py, numpy only, MIT-free of
+any third-party model). ACE-Step was tried first on the HF demo, acemusic.ai, Kaggle
+and Colab; all four failed (see FAILURES.md), so this stage is the fallback backend.
+Output: outputs/music/score.wav. Cached by a hash of preset, seed and duration.
 """
 import time
+import wave
 
-from pipeline.common import OUT, is_cached, load_storyboard, log_run, run, sha, write_meta
+from pipeline.common import OUT, is_cached, log_run, sha, write_meta
+from pipeline.make_score import SR, render
 
-DRONE = ("0.10*sin(2*PI*110*t)+0.07*sin(2*PI*164.8*t)+0.05*sin(2*PI*220*t)"
-         "*(0.6+0.4*sin(2*PI*0.15*t))")
+PRESET, SEED, SECONDS = "calm", 7, 72
 
 
 def main():
-    sb = load_storyboard()
     folder = OUT / "music"
     folder.mkdir(parents=True, exist_ok=True)
-    score = folder / "score.wav"
-    if score.exists():
-        print("[music] using your chosen score: outputs/music/score.wav")
-        return
-    out = folder / "placeholder.wav"
-    seconds = max(c["duration_seconds"] for c in sb["music_cues"]) + 60
-    key = sha({"drone": DRONE, "seconds": seconds})
+    out = folder / "score.wav"
+    key = sha({"preset": PRESET, "seed": SEED, "seconds": SECONDS, "v": 1})
     if is_cached(out, key):
-        print("[music] placeholder: cache hit")
+        print("[music] score: cache hit")
         return
-    print("[music] no score.wav yet: writing a placeholder drone (replace it with ACE-Step)")
+    print(f"[music] synthesising score (preset={PRESET}, seed={SEED})")
     t0 = time.time()
-    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
-         f"aevalsrc='{DRONE}':d={seconds}:s=44100", "-af", "lowpass=f=900,volume=0.9",
-         "-ac", "2", out])
-    write_meta(out, key)
-    log_run("music", "ffmpeg-placeholder-drone", {"seconds": seconds}, time.time() - t0)
+    audio = render(PRESET, SECONDS, SEED)
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((audio * 32767).astype("<i2").tobytes())
+    write_meta(out, key, preset=PRESET)
+    log_run("music", "numpy-synth", {"preset": PRESET, "seconds": SECONDS},
+            time.time() - t0, seed=SEED, cost_usd=0.0)
 
 
 if __name__ == "__main__":

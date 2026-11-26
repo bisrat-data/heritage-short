@@ -87,12 +87,18 @@ def end_card(sb, aspect, out):
     w, h = SIZES[aspect]
     img = Image.new("RGB", (w, h), (28, 20, 16))
     d = ImageDraw.Draw(img)
-    path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     size = int(h * 0.034) if aspect == "v" else int(h * 0.06)
-    try:
-        font = ImageFont.truetype(path, size)
-    except OSError:
-        font = ImageFont.load_default()
+    font = None
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                 "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf",
+                 "/System/Library/Fonts/Helvetica.ttc"):
+        try:
+            font = ImageFont.truetype(path, size)
+            break
+        except OSError:
+            continue
+    if font is None:
+        font = ImageFont.load_default(size=size)
     lines = sb["config"]["end_card"]["lines"]
     y = h // 2 - (len(lines) - 1) * size
     for line in lines:
@@ -106,6 +112,7 @@ def end_card(sb, aspect, out):
     run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", fps, "-t", secs, "-i", png,
          "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", fps, out])
 
+    
 
 def concat(files, out):
     lst = WORK / (out.stem + "_list.txt")
@@ -130,10 +137,13 @@ def build_film(sb):
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", nosub, "-vf", vf, "-c:v", "libx264",
              "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", sb["config"]["fps"], sub])
         end_card(sb, aspect, card)
-        concat([sub, card], full)
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", sub, "-i", card, "-filter_complex",
+             "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]", "-c:v", "libx264",
+             "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", full])
         final = OUT / NAMES[aspect]
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", full, "-i", mix, "-c:v", "copy", "-c:a", "aac",
-             "-b:a", "192k", "-shortest", "-movflags", "+faststart", final])
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", full, "-i", mix, "-c:v", "copy",
+             "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-t", f"{total + card_secs}",
+             "-movflags", "+faststart", final])
         print(f"[assemble] {final.name}: {duration(final):.1f}s")
     print(f"[assemble] subtitles: {srt.name}")
 
@@ -167,5 +177,4 @@ def main():
 
 
 if __name__ == "__main__":
-    from pathlib import Path  # noqa: F401  (used by concat)
     main()

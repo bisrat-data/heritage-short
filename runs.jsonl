@@ -74,3 +74,4 @@
 {"ts": "2026-11-26T03:29:29+0300", "stage": "shots", "model": "ffmpeg-kenburns", "params": {"shot": "shot_08", "aspect": "h", "camera": "push_in", "seconds": 4.03}, "seed": null, "latency_s": 2.542, "cost_usd": null, "status": "ok", "mock": false}
 {"ts": "2026-11-26T03:29:33+0300", "stage": "shots", "model": "ffmpeg-kenburns", "params": {"shot": "shot_09", "aspect": "v", "camera": "pull_back", "seconds": 6.73}, "seed": null, "latency_s": 3.868, "cost_usd": null, "status": "ok", "mock": false}
 {"ts": "2026-11-26T03:29:37+0300", "stage": "shots", "model": "ffmpeg-kenburns", "params": {"shot": "shot_09", "aspect": "h", "camera": "pull_back", "seconds": 6.73}, "seed": null, "latency_s": 3.805, "cost_usd": null, "status": "ok", "mock": false}
+{"ts": "2026-11-26T22:13:26+0300", "stage": "music", "model": "numpy-synth", "params": {"preset": "calm", "seconds": 72}, "seed": 7, "latency_s": 5.204, "cost_usd": 0.0, "status": "ok", "mock": false}

@@ -1,66 +1,25 @@
-# For My Mother and Father: a Heritage Short
+# The Heritage Short
 
-A 60-90 second film, narrated in English (my story was first written in Amharic) with English subtitles, about what my mother and
-father taught me. The film is made by a small pipeline in code: one file, `storyboard.json`,
-is the contract between every stage. Change one shot in the storyboard, run again, and only
-that shot is regenerated.
+A 60–90 s vertical and horizontal short film about family love and what I learned from my parents,
+narrated by AI, with an original score, English subtitles and a "Made with AI" end card.
+A written storyboard (`storyboard.json`) is turned into narration, keyframes, moving shots, a score and a finished edit by code.
 
 ## Run it (one command)
+    pip install -r requirements.txt
+    cp .env.example .env     # then add your keys (see .env.example)
+    python -m pipeline.run_all        # or: make film
+Needs Python 3.12, FFmpeg on PATH. Output: `outputs/film_vertical.mp4`, `outputs/film_horizontal.mp4`, `outputs/subtitles_en.srt`.
+`MOCK=1` runs every model stage with placeholders and no keys.
 
-```bash
-git clone <this repository> && cd heritage-short
-pip install -r requirements.txt          # requests, jsonschema, Pillow
-# also install FFmpeg (https://ffmpeg.org) so that `ffmpeg` and `ffprobe` work in the terminal
-cp .env.example .env                     # then paste your keys into .env (never commit .env)
-make film                                # validate -> narration -> keyframes -> shots -> music -> assemble
-```
+## What it does
+validate -> narration (Gemini TTS) -> keyframes (Cloudflare FLUX.1 schnell) -> shots (FFmpeg Ken Burns)
+-> music (own numpy synth) -> assemble (FFmpeg: ducking, subtitles, loudness -14 LUFS, end card, both ratios).
+Change one shot in `storyboard.json` and only that shot regenerates; everything else is a cache hit.
 
-Result: `outputs/film_vertical.mp4` (9:16) and `outputs/film_horizontal.mp4` (16:9).
+## What it costs
+$0 spent: all free tiers. First full run: about 80 s narration + 35 s images + 78 s shots + 5 s music on top of assembly (~4 min);
+a re-run with no changes takes seconds. List-price equivalent under one cent for images. Details in `COSTS.md`.
 
-No keys yet? `make mock` runs the whole pipeline with placeholder pictures and sound,
-so you can check that everything is wired correctly (placeholder runs are marked `"mock": true` in `runs.jsonl`).
-
-| Command | What it does |
-|---|---|
-| `make smoke` | Calls each provider once and logs latency. Run this first. |
-| `make validate` | Checks `storyboard.json` against `schema/storyboard.schema.json` |
-| `make radio` | Narration over placeholder music on black (for the first user test) |
-| `make film` | The whole pipeline |
-| `make costs` | Summarises `runs.jsonl` per stage (paste into COSTS.md) |
-
-Keys needed in `.env`: `GEMINI_API_KEY` (Google AI Studio), `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Workers AI).
-
-## What each stage does
-
-| Stage | Script | Reads | Writes | Tool |
-|---|---|---|---|---|
-| validate | `pipeline/validate.py` | storyboard.json, schema | pass or fail | JSON Schema |
-| narration | `pipeline/narration.py` | `narration`, voice, style | `outputs/narration/shot_XX.wav` | Gemini 3.8 Flash TTS |
-| keyframes | `pipeline/keyframes.py` | `image_prompt`, style block | `outputs/keyframes/shot_XX.jpg` | FLUX.1 schnell on Cloudflare Workers AI |
-| shots | `pipeline/shots.py` | keyframe, camera, narration length | `outputs/shots/{v,h}/shot_XX.mp4` | FFmpeg (Ken Burns), or a Wan 2.2 clip if present |
-| music | `pipeline/music.py` | music cue | `outputs/music/score.wav` (placeholder until the ACE-Step score exists) | ACE-Step 1.5 on Kaggle |
-| assemble | `pipeline/assemble.py` | everything above | both films, `subtitles_en.srt` | FFmpeg |
-
-Every model call adds one line to `runs.jsonl` (model, parameters, latency, status).
-
-## Change one shot and regenerate only that shot
-
-1. Edit one `image_prompt` or one `narration` in `storyboard.json`.
-2. Run `make film`.
-3. Only that shot's call is repeated; every other stage prints `cache hit`.
-
-You can also force one shot: `python -m pipeline.narration --only shot_03`.
-
-## Documents
-
-`DESIGN.md` (audience and user tests), `ARCHITECTURE.md` (contracts, caching, failures),
-`EXPERIMENTS.md`, `FAILURES.md`, `COSTS.md`, `ETHICS.md` (consent, licences, AI label).
-
-## Cost
-
-Everything runs on free tiers. Measured numbers are in `COSTS.md`.
-
-## Status
-
-Written and tested with placeholder outputs: validation, caching, logging, assembly, both aspect ratios, subtitles, ducking, loudness, end card.
-Not yet connected: the Wan 2.2 and ACE-Step Kaggle notebooks, and Addis AI as an alternative narration voice.
+## Files
+README, ARCHITECTURE, DESIGN, EXPERIMENTS, FAILURES, COSTS, ETHICS, REPORT, `runs.jsonl` (one line per model call).
+Secrets live only in `.env` (git-ignored).

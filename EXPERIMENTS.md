@@ -1,23 +1,22 @@
-# Experiments (aim for about ten, each with real evidence)
+# Experiments
 
-Entry format: **Hypothesis -> Change -> Result -> Decision.** Keep the seed fixed when you compare, change one thing at a time,
-and point to evidence (a line in `runs.jsonl`, a file in `outputs/`, or what a listener said).
+## E1: Which score sits best under the voice?
+- **Hypothesis:** a slow, low-tempo pad (calm) leaves the most room for the narration, so it will suit a calm family story better than a brighter or sadder score.
+- **Change:** same seed (7) and same 72 s length for all three; only the preset changed (calm, warm, tender). Generated with `pipeline/make_score.py`, listened to each, then mixed the chosen one under the narration.
+- **Result (evidence):** I listened to all three files in `outputs/music/`.
+  - calm: slow and soft, nothing competes with the voice.
+  - warm: a bit brighter and faster, nicer but more noticeable under the voice.
+  - tender: sadder and slower, too heavy for this story.
+- **Decision and why:** calm. I did not want the background music to disturb the story, and the story itself is calm. (`score.wav` is the calm file; the ACE-Step attempt failed, see F1 in FAILURES.md.)
 
-## E1: [title]
-- **Hypothesis:**
-- **Change:**
-- **Result (evidence):**
-- **Decision and why:**
+## E2: Ducking
+- **Hypothesis:** sidechain compression (threshold 0.02, ratio 6, attack 300 ms, release 1500 ms) keeps words clear without the music pumping.
+- **Change:** compared placeholder drone mix with the final mix on phone speaker.
+- **Result:** calm: slow and soft, nothing competes with the voice.
+  - warm: a bit brighter and faster, nicer but more noticeable under the voice.
+  - tender: sadder and slower, too heavy for this story.
 
-## Ideas to test (planned, NOT done yet: delete this list as you run them)
-
-1. Narration voice: Gemini TTS vs Addis AI on the same line, rated by a native Amharic speaker.
-2. Narration style text: "warm, calm, unhurried" vs no style at all.
-3. Gemini voices (for example Kore vs Sulafat) for the same line.
-4. Keyframe prompt with and without the style block: how consistent is the look across shots?
-5. FLUX steps 4 vs 8: quality against latency.
-6. Ken Burns vs a Wan 2.2 clip for one shot.
-7. Three ACE-Step music candidates: which sits best under the voice?
-8. Ducking settings: release 1500 ms vs 800 ms.
-9. Subtitle size on a phone screen.
-10. Shot length: narration plus 0.9 s tail vs plus 0.4 s tail.
+## E3: Cached re-run
+- **Hypothesis:** a re-run changes only what changed.
+- **Change:** second `run_all` with no edits.
+- **Result:** narration 7.6 s, keyframes 4.8 s, shots 3.7 s, all "cache hit" (versus 79.3 s, 35.3 s and 77.7 s for the first full run).

@@ -36,3 +36,9 @@ No full names or identifying details of my parents are in the narration, prompts
 - The film ends with an end card: "Made with AI".
 - The public post is published with the platform's AI-content label switched on.
 - Watermarks and provenance metadata added by the tools are left in place.
+
+# Ethics
+- **Consent:** no real person is shown or voiced. Images are illustrated, faces not shown. Narration uses Gemini's preset voice (Sulafat), not a cloned voice. The text is my own. The end card dedicates the film to my mother and father; no likeness or voice of them is used. [add: they know about the film, if true]
+- **Licences:** FLUX.1 schnell (Apache 2.0, via Cloudflare Workers AI), Gemini TTS (Google API terms), score synthesised by my own code with numpy (BSD), FFmpeg (LGPL/GPL), Pillow (HPND). Generated outputs are mine to publish. [confirm FLUX schnell licence on its model page]
+- **Labelling:** a 3 s end card "Made with AI", the platform AI label switched on when posting, and no stripping of provenance metadata.
+- **Private data:** no private family details were sent to free endpoints beyond the story text in the narration.
