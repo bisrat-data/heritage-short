@@ -1,0 +1,270 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Heritage Short storyboard",
+  "type": "object",
+  "required": [
+    "title",
+    "language",
+    "audience",
+    "intent",
+    "config",
+    "shots",
+    "music_cues"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 5
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 5
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "fps",
+        "style_block",
+        "pacing",
+        "narration",
+        "keyframes",
+        "end_card"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fps": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 60
+        },
+        "style_block": {
+          "type": "string",
+          "minLength": 5
+        },
+        "pacing": {
+          "type": "object",
+          "required": [
+            "lead_in_seconds",
+            "tail_seconds",
+            "min_shot_seconds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lead_in_seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "tail_seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "min_shot_seconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 15
+            }
+          }
+        },
+        "narration": {
+          "type": "object",
+          "required": [
+            "provider",
+            "model",
+            "voice",
+            "style"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "gemini",
+                "addis"
+              ]
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "voice": {
+              "type": "string",
+              "minLength": 1
+            },
+            "style": {
+              "type": "string"
+            }
+          }
+        },
+        "keyframes": {
+          "type": "object",
+          "required": [
+            "provider",
+            "model",
+            "steps"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "cloudflare"
+              ]
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          }
+        },
+        "end_card": {
+          "type": "object",
+          "required": [
+            "lines",
+            "seconds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 6
+            }
+          }
+        }
+      }
+    },
+    "music_cues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from_shot",
+          "to_shot",
+          "caption",
+          "bpm",
+          "instrumental",
+          "duration_seconds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_shot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_shot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 5
+          },
+          "bpm": {
+            "type": "integer",
+            "minimum": 40,
+            "maximum": 200
+          },
+          "instrumental": {
+            "type": "boolean"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 240
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "narration",
+          "subtitle_en",
+          "image_prompt",
+          "camera",
+          "motion_engine"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5
+          },
+          "subtitle_en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "image_prompt": {
+            "type": "string",
+            "minLength": 5
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "push_in",
+              "pull_back",
+              "pan_left",
+              "pan_right",
+              "still"
+            ]
+          },
+          "motion_engine": {
+            "type": "string",
+            "enum": [
+              "kenburns",
+              "wan"
+            ]
+          },
+          "narration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "narration_original_am": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

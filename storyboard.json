@@ -1,0 +1,136 @@
+{
+  "title": "For My Mother and Father",
+  "language": "en",
+  "audience": "My parents and close family, watching on their phones (vertical).",
+  "intent": "They should feel seen and thanked, and understand that their kindness and calm shaped who I am.",
+  "config": {
+    "fps": 25,
+    "style_block": "hand-painted illustration, warm earthy palette, soft golden-hour light, gentle paper grain, calm and tender mood, no text, no readable writing, faces not shown in detail",
+    "pacing": {
+      "lead_in_seconds": 0.4,
+      "tail_seconds": 0.9,
+      "min_shot_seconds": 4.0
+    },
+    "narration": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Sulafat",
+      "style": "warm, calm, unhurried, heartfelt"
+    },
+    "keyframes": {
+      "provider": "cloudflare",
+      "model": "@cf/black-forest-labs/flux-1-schnell",
+      "steps": 4
+    },
+    "end_card": {
+      "lines": [
+        "For my mother and father",
+        "Made with AI"
+      ],
+      "seconds": 3.0
+    }
+  },
+  "music_cues": [
+    {
+      "id": "cue_1",
+      "from_shot": "shot_01",
+      "to_shot": "shot_09",
+      "caption": "slow, tender, warm acoustic instrumental, soft strings and a gentle plucked instrument, hopeful, intimate",
+      "bpm": 70,
+      "instrumental": true,
+      "duration_seconds": 60
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "reason": "Shows where the story starts and sets the place.",
+      "narration": "I was born and grew up in a small town.",
+      "subtitle_en": "I was born and grew up in a small town.",
+      "image_prompt": "wide view of a small hillside town at sunrise, green hills and trees around it, soft mist, subject centered",
+      "camera": "push_in",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ተወልጄ ያደኩት ትንሽ ከተማ ላይ ነው።"
+    },
+    {
+      "id": "shot_02",
+      "reason": "Gives the feeling of home: small but beautiful.",
+      "narration": "It is small, but beautiful, a town blessed by nature.",
+      "subtitle_en": "It is small, but beautiful, a town blessed by nature.",
+      "image_prompt": "green hills and a winding road leading to a small town, soft golden light, wildflowers in the foreground, subject centered",
+      "camera": "pan_right",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ከተማዋ ትንሽ ብትሆንም በተፈጥሮ የታደለች ውብ ከተማ ናት።"
+    },
+    {
+      "id": "shot_03",
+      "reason": "Introduces my mother through what she does, not how she looks.",
+      "narration": "My mother is gentle. When she sees people struggling, she worries, and she never holds back from doing what she can.",
+      "subtitle_en": "My mother is gentle. When she sees people struggling, she worries, and she never holds back from doing what she can.",
+      "image_prompt": "close-up of gentle hands offering food wrapped in a cloth to another pair of hands, warm light, subject centered, no faces",
+      "camera": "push_in",
+      "motion_engine": "kenburns",
+      "narration_original_am": "እናቴ ቆንጆ እና የዋህ ናት። ሰዎች ሲቸገሩ ስታይ ይጨንቃታል፤ የቻለችውን ከማድረግ ወደ ኋላ አትልም።"
+    },
+    {
+      "id": "shot_04",
+      "reason": "Shows the lesson she passed on to me.",
+      "narration": "She believes we must help one another. I notice that same thinking in myself, and it reminds me of her.",
+      "subtitle_en": "She believes we must help one another. I notice that same thinking in myself, and it reminds me of her.",
+      "image_prompt": "one hand passing a small bundle to another hand, shallow depth of field, warm light, subject centered, no faces",
+      "camera": "push_in",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ሰው ልቸግረው አይገባም፤ መረዳዳት አለብን ብላ ነው የምታስበው። ይህ አስተሳሰብ በእኔም ላይ አስተውዬዋለሁ፤ ትዝ ትለኛለች።"
+    },
+    {
+      "id": "shot_05",
+      "reason": "Introduces my father with a quiet, still image.",
+      "narration": "My father is a quiet man. Very little shakes him.",
+      "subtitle_en": "My father is a quiet man. Very little shakes him.",
+      "image_prompt": "a quiet figure seen from behind standing still and looking at the horizon at dusk, calm, subject centered",
+      "camera": "pull_back",
+      "motion_engine": "kenburns",
+      "narration_original_am": "አባቴ ዝምተኛ ሰው ነው፤ ነገሮች ብዙም አያስደነግጡትም።"
+    },
+    {
+      "id": "shot_06",
+      "reason": "Shows his calm without showing a face.",
+      "narration": "Even when heavy worries come, nothing shows on his face. I often wonder how anyone can be so calm.",
+      "subtitle_en": "Even when heavy worries come, nothing shows on his face. I often wonder how anyone can be so calm.",
+      "image_prompt": "a small oil lamp glowing steadily in a dim room beside still water, calm, subject centered",
+      "camera": "push_in",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ብዙ የሚያስጨንቅ ነገር ቢገጥመውም ፊቱ ላይ ምንም አይታወቅም። እንዴት ሰው እንዲህ የተረጋጋ ይሆናል እያልኩ አስባለሁ።"
+    },
+    {
+      "id": "shot_07",
+      "reason": "Shows their support: they stood behind me while I tried things.",
+      "narration": "Both of them stood beside me, so that I would not be hurt, and so that I could try whatever I wanted.",
+      "subtitle_en": "Both of them stood beside me, so that I would not be hurt, and so that I could try whatever I wanted.",
+      "image_prompt": "a child figure seen from behind walking forward on a path, two long soft shadows of adults behind, warm evening light, subject centered",
+      "camera": "pan_right",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ሁለቱም እንዳልከፋኝ እና የፈለግሁትን እንድሞክር ሁልጊዜ ከጎኔ ሆነው አግዘውኛል።"
+    },
+    {
+      "id": "shot_08",
+      "reason": "The emotional centre of the film: what they taught me.",
+      "narration": "They taught me what love means.",
+      "subtitle_en": "They taught me what love means.",
+      "image_prompt": "a warm lit open doorway glowing at night, inviting, subject centered",
+      "camera": "push_in",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ፍቅር ምን ማለት እንደሆነ አስተምረውኛል።"
+    },
+    {
+      "id": "shot_09",
+      "reason": "The thank-you ending, then the end card.",
+      "narration": "I will always love you. Thank you for everything you have done for me.",
+      "subtitle_en": "I will always love you. Thank you for everything you have done for me.",
+      "image_prompt": "slow view from a doorway looking out to green hills at dawn, warm light, subject centered",
+      "camera": "pull_back",
+      "motion_engine": "kenburns",
+      "narration_original_am": "ሁልጊዜ እወዳችኋለሁ፤ ስላደረጋችሁልኝ ነገር ሁሉ አመሰግናለሁ።"
+    }
+  ]
+}
