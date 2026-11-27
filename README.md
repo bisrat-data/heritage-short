@@ -23,3 +23,13 @@ a re-run with no changes takes seconds. List-price equivalent under one cent for
 ## Files
 README, ARCHITECTURE, DESIGN, EXPERIMENTS, FAILURES, COSTS, ETHICS, REPORT, `runs.jsonl` (one line per model call).
 Secrets live only in `.env` (git-ignored).
+
+## Change one shot and regenerate only that shot
+
+1. Edit one narration line or one image prompt in `storyboard.json`.
+2. Run `python -m pipeline.run_all`.
+3. Only that shot's narration, image and clips are rebuilt. Every other stage prints `cache hit`, and `runs.jsonl` gets one new line per model call.
+
+## Why the score is made by code
+
+I tried ACE-Step on a hosted demo, acemusic.ai, Colab and Kaggle, and none gave me a working GPU or download (see FAILURES.md F1). So the score is made by my own generator, `pipeline/make_score.py`, with three presets (calm, warm, tender). It is an algorithmic score, not an AI music model.

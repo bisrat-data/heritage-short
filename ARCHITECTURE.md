@@ -1,26 +1,69 @@
-# Architecture
+# ARCHITECTURE.md
 
-## Contract
-`storyboard.json` is the single source of truth: 9 shots, each with narration text, image prompt, camera move,
-subtitle and reason; plus `config` (fps, pacing, end card) and `music_cues`. `schema/storyboard.schema.json` defines it.
-`pipeline/validate.py` checks it before every run and stops with a readable list of errors.
+## The idea
 
-## Stages (one script each, all import `pipeline/common.py`)
-validate, narration.py, keyframes.py, shots.py, music.py (+ make_score.py), assemble.py. `run_all.py` runs them in order and
-stops with "Fix it, then run again" if one fails.
+`storyboard.json` is the single contract. Every stage reads it and writes files into `outputs/`.
+Stages never call each other; they only share files. So I can run, fix or replace one stage without touching the others.
+
+```
+storyboard.json -> validate -> narration -> keyframes -> shots -> music -> assemble -> films
+                       |            |            |          |        |         |
+                   schema/      wav + meta    jpg + meta  mp4 + meta  wav     mp4 + srt
+                                  every model call -> runs.jsonl
+```
+
+## Contracts between stages
+
+| Stage | Script | Reads | Writes |
+|---|---|---|---|
+| validate | `pipeline/validate.py` | `storyboard.json`, `schema/storyboard.schema.json` | stops the run if the plan breaks the schema |
+| narration | `pipeline/narration.py` | each shot's narration text, voice and style | one `.wav` per shot, plus a `.meta.json` with its duration |
+| keyframes | `pipeline/keyframes.py` | each shot's image prompt, the style block, model and steps | one square `.jpg` per shot (FLUX.1 schnell on Cloudflare, 4 steps) |
+| shots | `pipeline/shots.py` | keyframe, camera move, narration length | one vertical and one horizontal `.mp4` per shot (FFmpeg Ken Burns) |
+| music | `pipeline/music.py`, `pipeline/make_score.py` | music settings (preset, seed, length) | `outputs/music/score.wav` |
+| assemble | `pipeline/assemble.py` | everything above | `film_vertical.mp4`, `film_horizontal.mp4`, `subtitles_en.srt` |
+
+`pipeline/run_all.py` runs them in this order. `pipeline/common.py` holds the shared helpers (paths, fingerprints, retries, logging).
+
+## How the timing works
+
+Narration is made first, because the spoken length sets each shot's length: shot length = narration length + a short lead-in + a short tail, and never below the minimum shot length. Subtitles are timed from the narration.
 
 ## Caching
-Each output has a `.meta.json` holding a hash of its inputs (`sha()` of prompt, params, text). `is_cached()` skips a stage
-only if the file exists AND the hash matches. Edit one shot and only its narration, keyframe and clips rerun.
-Evidence: a second run took seconds (narration 8.5 s, keyframes 4.0 s, shots 3.2 s) versus 79/35/78 s on first generation.
 
-## Failure handling
-`retry()` retries 429 and 5xx errors with doubling waits (3, 6, 12 s) and does not retry client errors.
-Every model call is logged by `log_run()` to `runs.jsonl` (stage, model, params, seed, latency, cost, status).
-Because outputs are cached, a crash mid-run costs nothing: finished stages are skipped.
-Fallbacks chosen after real failures: Ken Burns instead of Wan 2.2, own synth instead of ACE-Step (see FAILURES.md).
+Each output has a sidecar `<file>.meta.json` holding a fingerprint (a SHA-256 hash) of exactly the inputs that made it: for narration the text, voice and style; for keyframes the prompt, style block, model and steps; for shots the keyframe, camera move, length and shape.
+On the next run the stage recomputes the fingerprint. If it matches and the file exists, the stage prints `cache hit` and skips the work.
+So changing one narration line rebuilds only that shot's audio and that shot's two clips. Assembly is cheap and deterministic, so it always runs.
 
-## Assembly
-Audio: narration mixed on top; music ducked by `sidechaincompress`; loudnorm to -14 LUFS, true peak -1 dB.
-Video: shots concatenated, English subtitles burned in, 3 s end card appended, exported 9:16 and 16:9.
-Known gaps: keyframe seed is not logged; costs for free-tier calls are logged as null.
+## Retries and failure handling
+
+- `retry()` repeats a failed call up to 4 times, waiting 3 s, then 6 s, then 12 s, because free tiers often answer "too many requests" or "server busy". Client errors such as a wrong key are not retried, because repeating them cannot help.
+- If a stage still fails, the run stops with a clear message. Because of caching, running again continues from where it stopped.
+- `MOCK=1` makes every model stage produce a cheap placeholder, so the plumbing can be tested without keys.
+
+## Fallbacks I chose, and why
+
+| Planned | What happened | What I used instead |
+|---|---|---|
+| Wan 2.2 video on a free GPU | I never got a GPU session (FAILURES.md F1, F2) | FFmpeg Ken Burns moves over each keyframe |
+| ACE-Step music | the hosted demo, acemusic.ai, Colab and Kaggle all failed (F1) | my own score generator, `make_score.py` (numpy), three presets, cached and logged |
+
+The score is made by code, not by an AI music model. That is a limit, and I say so plainly.
+
+## Logging and secrets
+
+- `runs.jsonl` gets one JSON line per model call: time, stage, model, parameters, seed, latency, cost, status and a `mock` flag.
+- Keys live in `.env`, which is listed in `.gitignore`. Only `.env.example` (empty values) is committed.
+
+## Audio and video details
+
+- Both shapes (9:16 and 16:9) are made from the same square keyframes, cropped around the centre.
+- Music is ducked under the voice with FFmpeg `sidechaincompress` (threshold 0.02, ratio 6, attack 300 ms, release 1500 ms), then normalised to about -14 LUFS.
+- English subtitles are burned in, with margins that keep them inside the vertical safe area.
+- A 3-second end card says "For my mother and father / Made with AI". The finished film is 71.4 s.
+
+## Known limits
+
+- Keyframe seeds are not logged (FAILURES.md F7), so a keyframe cannot be reproduced exactly.
+- The moving shots are Ken Burns moves, not generated video.
+- Only one structured user test is on record, and its replies were short (DESIGN.md).
